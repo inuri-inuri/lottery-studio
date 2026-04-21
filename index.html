@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOTTERY STUDIO</title>
+<style>
+/* ===== RESET ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+/* ===== THEME VARIABLES ===== */
+body[data-theme="number"]  { --t-soft:#DDEEEF; --t-mid:#AFD5D8; --t-deep:#67ABB1; --t-ink:#3C7B80; }
+body[data-theme="roulette"]{ --t-soft:#F7E0ED; --t-mid:#E6B5D0; --t-deep:#C478A0; --t-ink:#8B4E72; }
+body[data-theme="lottery"] { --t-soft:#FAE4C0; --t-mid:#EFC988; --t-deep:#D59D47; --t-ink:#8F6323; }
+body[data-theme="order"]   { --t-soft:#E1EDD8; --t-mid:#B5D2A6; --t-deep:#7CAB63; --t-ink:#4C7A36; }
+body[data-theme="role"]    { --t-soft:#E8DCEF; --t-mid:#C3B1D5; --t-deep:#957DB2; --t-ink:#6A5088; }
+body[data-theme="team"]    { --t-soft:#F9DFD4; --t-mid:#F0BFAE; --t-deep:#D9826A; --t-ink:#93503A; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+  background: var(--t-soft);
+  color: var(--t-ink);
+  transition: background 0.9s, color 0.9s;
+  min-height: 100vh;
+}
+
+/* ===== LAYOUT ===== */
+.app-wrapper {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 36px 24px 60px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+.header-title {
+  font-size: clamp(26px, 4.2vw, 44px);
+  font-weight: 300;
+  letter-spacing: 0.32em;
+  color: var(--t-ink);
+  transition: color 0.9s;
+}
+.lang-select {
+  background: var(--t-mid);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 32px 8px 16px;
+  font-size: 13px;
+  color: var(--t-ink);
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+  outline: none;
+  transition: background 0.9s, color 0.9s;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 10px 6px;
+}
+
+/* ===== TAB NAV ===== */
+.tab-nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: none;
+  background: var(--t-mid);
+  color: var(--t-ink);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: background 0.9s, color 0.9s, opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+}
+.tab-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.tab-btn.active {
+  background: var(--t-deep);
+  color: #fff;
+  opacity: 1;
+  box-shadow: 0 2px 10px rgba(80,70,110,0.18);
+}
+
+/* ===== TAB CONTENT ===== */
+.tab-content { display: none; flex: 1; }
+.tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+/* ===== SECTION SUBTITLE ===== */
+.section-sub {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--t-deep);
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  transition: color 0.9s;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: #fff;
+  border-radius: 28px;
+  padding: 32px;
+  box-shadow: 0 2px 16px rgba(80,70,110,0.06);
+  margin-bottom: 16px;
+}
+
+/* ===== FORM ELEMENTS ===== */
+.input-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.input-group label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--t-deep);
+  text-transform: uppercase;
+  transition: color 0.9s;
+}
+input[type="number"], input[type="text"] {
+  border: 2px solid var(--t-mid);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 15px;
+  color: var(--t-ink);
+  background: var(--t-soft);
+  outline: none;
+  font-family: inherit;
+  font-weight: 400;
+  transition: border-color 0.25s, background 0.9s, color 0.9s;
+}
+input[type="number"] { width: 100px; }
+input[type="text"] { width: 100%; }
+input:focus { border-color: var(--t-deep); }
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--t-ink);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color 0.9s;
+}
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--t-deep);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ===== BUTTONS ===== */
+.btn-primary {
+  background: var(--t-deep);
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 14px 32px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s, box-shadow 0.2s, background 0.9s, opacity 0.2s;
+  box-shadow: 0 2px 8px rgba(80,70,110,0.14);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(80,70,110,0.22); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.btn-icon {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--t-mid);
+  color: var(--t-ink);
+  cursor: pointer;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  flex-shrink: 0;
+  transition: background 0.2s, color 0.2s, transform 0.12s;
+}
+.btn-icon:hover { background: var(--t-deep); color: #fff; transform: scale(1.1); }
+
+/* ===== LIST ITEMS ===== */
+.list-container { max-width: 640px; }
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  animation: popIn 0.22s ease;
+}
+.list-item input[type="text"] { flex: 1; }
+.list-num {
+  width: 22px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--t-deep);
+  flex-shrink: 0;
+  transition: color 0.9s;
+}
+.add-btn-row {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ===== RESULT AREA ===== */
+.result-area { margin-top: 22px; min-height: 56px; }
+
+/* Chips */
+.chips-container { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+  background: var(--t-deep);
+  color: #fff;
+  border-radius: 14px;
+  padding: 10px 22px;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  box-shadow: 0 2px 8px rgba(80,70,110,0.16);
+  animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+/* Result cards */
+.result-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.result-card {
+  background: var(--t-soft);
+  border-radius: 18px;
+  padding: 14px 22px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--t-ink);
+  border: 2px solid var(--t-mid);
+  animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+  transition: background 0.9s, color 0.9s, border-color 0.9s;
+}
+.result-card.winner {
+  background: var(--t-deep);
+  color: #fff;
+  border-color: var(--t-deep);
+}
+
+/* Shimmer */
+.shimmer {
+  background: linear-gradient(90deg, var(--t-mid) 25%, var(--t-soft) 50%, var(--t-mid) 75%);
+  background-size: 200% 100%;
+  animation: shimmerAnim 1.2s infinite;
+  border-radius: 14px;
+  height: 50px;
+  width: 220px;
+}
+@keyframes shimmerAnim {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Error */
+.error-msg {
+  color: #d9534f;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 10px;
+  letter-spacing: 0.03em;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes popIn {
+  0%   { transform: scale(0.55); opacity: 0; }
+  70%  { transform: scale(1.06); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== ROULETTE ===== */
+.roulette-layout { display: flex; gap: 36px; flex-wrap: wrap; align-items: flex-start; }
+.roulette-left { flex: 1; min-width: 220px; }
+.roulette-right { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.roulette-wrapper {
+  position: relative;
+  width: 280px; height: 280px;
+}
+#roulette-svg { width: 280px; height: 280px; }
+.roulette-pointer {
+  position: absolute;
+  top: -10px; left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 26px solid var(--t-deep);
+  transition: border-top-color 0.9s;
+  filter: drop-shadow(0 2px 4px rgba(80,70,110,0.22));
+  z-index: 10;
+}
+.roulette-center-dot {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.2);
+  z-index: 10;
+}
+.roulette-result {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--t-ink);
+  letter-spacing: 0.08em;
+  text-align: center;
+  min-height: 36px;
+  transition: color 0.9s;
+  animation: fadeIn 0.3s ease;
+}
+
+/* ===== ORDER ===== */
+.order-result-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+  background: var(--t-soft);
+  border: 2px solid var(--t-mid);
+  animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+  transition: background 0.9s, border-color 0.9s;
+}
+.order-rank {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--t-deep);
+  min-width: 36px;
+  transition: color 0.9s;
+}
+.order-medal { font-size: 22px; min-width: 28px; text-align: center; }
+.order-name { font-size: 16px; font-weight: 500; color: var(--t-ink); transition: color 0.9s; }
+
+/* ===== ROLE ===== */
+.role-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 680px;
+}
+@media (max-width: 560px) { .role-layout { grid-template-columns: 1fr; } }
+.role-col-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--t-deep);
+  margin-bottom: 12px;
+  transition: color 0.9s;
+}
+.role-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+.role-result-card {
+  background: var(--t-soft);
+  border-radius: 18px;
+  padding: 16px 18px;
+  border: 2px solid var(--t-mid);
+  animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+  transition: background 0.9s, border-color 0.9s;
+}
+.role-result-card .rrc-role {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--t-deep);
+  margin-bottom: 4px;
+  transition: color 0.9s;
+}
+.role-result-card .rrc-player {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--t-ink);
+  transition: color 0.9s;
+}
+
+/* ===== TEAM ===== */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 480px;
+  margin-bottom: 22px;
+}
+.team-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--t-deep);
+  margin: 18px 0 8px;
+  transition: color 0.9s;
+}
+.team-section-title:first-child { margin-top: 0; }
+.team-cards-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.team-card {
+  background: var(--t-soft);
+  border: 2px solid var(--t-mid);
+  border-radius: 14px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--t-ink);
+  animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+  transition: background 0.9s, border-color 0.9s, color 0.9s;
+}
+.team-card.leftover { background: var(--t-mid); border-color: var(--t-mid); }
+
+/* ===== CONFETTI CANVAS ===== */
+#confetti-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align: center;
+  margin-top: 56px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--t-mid);
+  text-transform: uppercase;
+  transition: color 0.9s;
+}
+</style>
+</head>
+<body data-theme="number">
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <header class="header">
+    <h1 class="header-title">LOTTERY STUDIO</h1>
+    <select class="lang-select" id="lang-select" onchange="setLang(this.value)">
+      <option value="ja">🇯🇵 日本語</option>
+      <option value="en">🇺🇸 English</option>
+      <option value="zh">🇨🇳 中文</option>
+      <option value="fr">🇫🇷 Français</option>
+      <option value="de">🇩🇪 Deutsch</option>
+      <option value="es">🇪🇸 Español</option>
+      <option value="ko">🇰🇷 한국어</option>
+    </select>
+  </header>
+
+  <!-- TAB NAV -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="number"   onclick="switchTab('number')"   data-i18n="tabs.number">くじ引き</button>
+    <button class="tab-btn"        data-tab="roulette" onclick="switchTab('roulette')" data-i18n="tabs.roulette">ルーレット</button>
+    <button class="tab-btn"        data-tab="lottery"  onclick="switchTab('lottery')"  data-i18n="tabs.lottery">抽選</button>
+    <button class="tab-btn"        data-tab="order"    onclick="switchTab('order')"    data-i18n="tabs.order">順番</button>
+    <button class="tab-btn"        data-tab="role"     onclick="switchTab('role')"     data-i18n="tabs.role">ロール</button>
+    <button class="tab-btn"        data-tab="team"     onclick="switchTab('team')"     data-i18n="tabs.team">チーム</button>
+  </nav>
+
+  <!-- TAB 1: NUMBER -->
+  <div class="tab-content active" id="tab-number">
+    <p class="section-sub">LOTTERY · Number</p>
+    <div class="card">
+      <div class="input-row">
+        <div class="input-group">
+          <label data-i18n="labels.min">最小値</label>
+          <input type="number" id="num-min" value="1">
+        </div>
+        <div class="input-group">
+          <label data-i18n="labels.max">最大値</label>
+          <input type="number" id="num-max" value="100">
+        </div>
+        <div class="input-group">
+          <label data-i18n="labels.count">個数</label>
+          <input type="number" id="num-count" value="1" min="1">
+        </div>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="num-unique" checked>
+        <span data-i18n="labels.unique">重複なし</span>
+      </label>
+      <button class="btn-primary" onclick="drawNumber()" data-i18n="buttons.draw">抽選する</button>
+      <div class="error-msg" id="num-error"></div>
+      <div class="result-area" id="num-result"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ROULETTE -->
+  <div class="tab-content" id="tab-roulette">
+    <p class="section-sub">LOTTERY · Roulette</p>
+    <div class="card">
+      <div class="roulette-layout">
+        <div class="roulette-left">
+          <div class="list-container" id="roulette-list"></div>
+          <div class="add-btn-row">
+            <button class="btn-icon" onclick="addRouletteItem()" title="追加">＋</button>
+          </div>
+        </div>
+        <div class="roulette-right">
+          <div class="roulette-wrapper">
+            <svg id="roulette-svg" viewBox="0 0 200 200"></svg>
+            <div class="roulette-pointer"></div>
+            <div class="roulette-center-dot"></div>
+          </div>
+          <button class="btn-primary" id="roulette-btn" onclick="spinRoulette()" data-i18n="buttons.spin">スピン</button>
+          <div class="roulette-result" id="roulette-result"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: LOTTERY -->
+  <div class="tab-content" id="tab-lottery">
+    <p class="section-sub">LOTTERY · Lottery</p>
+    <div class="card">
+      <div class="list-container" id="lottery-list"></div>
+      <div class="add-btn-row" style="margin-bottom:22px">
+        <button class="btn-icon" onclick="addLotteryItem()" title="追加">＋</button>
+      </div>
+      <div class="input-row">
+        <div class="input-group">
+          <label data-i18n="labels.winners">当選人数</label>
+          <input type="number" id="lottery-count" value="1" min="1">
+        </div>
+        <button class="btn-primary" onclick="drawLottery()" data-i18n="buttons.draw">抽選する</button>
+      </div>
+      <div class="error-msg" id="lottery-error"></div>
+      <div class="result-area" id="lottery-result"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: ORDER -->
+  <div class="tab-content" id="tab-order">
+    <p class="section-sub">LOTTERY · Order</p>
+    <div class="card">
+      <div class="list-container" id="order-list"></div>
+      <div class="add-btn-row" style="margin-bottom:22px">
+        <button class="btn-icon" onclick="addOrderItem()" title="追加">＋</button>
+      </div>
+      <button class="btn-primary" onclick="drawOrder()" data-i18n="buttons.shuffle">シャッフル</button>
+      <div class="result-area" id="order-result"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: ROLE -->
+  <div class="tab-content" id="tab-role">
+    <p class="section-sub">LOTTERY · Role</p>
+    <div class="card">
+      <div class="role-layout">
+        <div>
+          <div class="role-col-title" data-i18n="labels.roles">ロール</div>
+          <div id="role-roles-list"></div>
+          <div class="add-btn-row">
+            <button class="btn-icon" onclick="addRoleItem()" title="追加">＋</button>
+          </div>
+        </div>
+        <div>
+          <div class="role-col-title" data-i18n="labels.players">プレイヤー</div>
+          <div id="role-players-list"></div>
+        </div>
+      </div>
+      <br>
+      <button class="btn-primary" onclick="drawRole()" data-i18n="buttons.assign">割り当て</button>
+      <div class="result-area" id="role-result"></div>
+    </div>
+  </div>
+
+  <!-- TAB 6: TEAM -->
+  <div class="tab-content" id="tab-team">
+    <p class="section-sub">LOTTERY · Team</p>
+    <div class="card">
+      <div class="team-grid" id="team-grid"></div>
+      <div class="input-row">
+        <div class="input-group">
+          <label data-i18n="labels.teamSize">チーム内人数</label>
+          <input type="number" id="team-size" value="3" min="2">
+        </div>
+        <button class="btn-primary" onclick="drawTeam()" data-i18n="buttons.draw">抽選する</button>
+      </div>
+      <div class="error-msg" id="team-error"></div>
+      <div class="result-area" id="team-result"></div>
+    </div>
+  </div>
+
+  <footer class="footer">LOTTERY STUDIO · made by inuri</footer>
+</div>
+
+<script>
+// =============================================
+// I18N
+// =============================================
+const I18N = {
+  ja: {
+    tabs:    { number:'くじ引き', roulette:'ルーレット', lottery:'抽選', order:'順番', role:'ロール', team:'チーム' },
+    labels:  { min:'最小値', max:'最大値', count:'個数', unique:'重複なし', winners:'当選人数', roles:'ロール', players:'プレイヤー', teamSize:'チーム内人数' },
+    buttons: { draw:'抽選する', spin:'スピン', shuffle:'シャッフル', assign:'割り当て' },
+    errors:  { rangeSmall:'範囲が小さすぎます', tooMany:'参加者が少なすぎます', noItems:'項目がありません', minTwo:'2以上を指定してください' },
+    misc:    { leftover:'余り', rank: n => `${n}位`, team: n => `チーム ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n-1]}` },
+    ph:      { item:'名前を入力', role:'ロール名', player:'プレイヤー名', teamPlayer:'プレイヤー名' }
+  },
+  en: {
+    tabs:    { number:'Number', roulette:'Roulette', lottery:'Lottery', order:'Order', role:'Role', team:'Team' },
+    labels:  { min:'Min', max:'Max', count:'Count', unique:'No duplicates', winners:'Winners', roles:'Roles', players:'Players', teamSize:'Team size' },
+    buttons: { draw:'Draw', spin:'Spin', shuffle:'Shuffle', assign:'Assign' },
+    errors:  { rangeSmall:'Range too small', tooMany:'Not enough participants', noItems:'No items', minTwo:'Must be 2 or more' },
+    misc:    { leftover:'Leftover', rank: n => `#${n}`, team: n => `Team ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n-1]}` },
+    ph:      { item:'Enter name', role:'Role name', player:'Player name', teamPlayer:'Player name' }
+  },
+  zh: {
+    tabs:    { number:'抽号', roulette:'转盘', lottery:'抽签', order:'排序', role:'角色', team:'组队' },
+    labels:  { min:'最小值', max:'最大值', count:'个数', unique:'不重复', winners:'获奖人数', roles:'角色', players:'玩家', teamSize:'每队人数' },
+    buttons: { draw:'抽签', spin:'旋转', shuffle:'打乱', assign:'分配' },
+    errors:  { rangeSmall:'范围太小', tooMany:'参与者不足', noItems:'没有项目', minTwo:'请输入2以上' },
+    misc:    { leftover:'剩余', rank: n => `第${n}名`, team: n => `队伍${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n-1]}` },
+    ph:      { item:'输入名称', role:'角色名', player:'玩家名', teamPlayer:'玩家名' }
+  },
+  fr: {
+    tabs:    { number:'Nombre', roulette:'Roulette', lottery:'Tirage', order:'Ordre', role:'Rôle', team:'Équipe' },
+    labels:  { min:'Min', max:'Max', count:'Nombre', unique:'Sans doublon', winners:'Gagnants', roles:'Rôles', players:'Joueurs', teamSize:'Taille équipe' },
+    buttons: { draw:'Tirer', spin:'Tourner', shuffle:'Mélanger', assign:'Assigner' },
+    errors:  { rangeSmall:'Plage trop petite', tooMany:'Pas assez de participants', noItems:'Aucun élément', minTwo:'Minimum 2' },
+    misc:    { leftover:'Reste', rank: n => `#${n}`, team: n => `Équipe ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n-1]}` },
+    ph:      { item:'Entrer un nom', role:'Nom du rôle', player:'Nom du joueur', teamPlayer:'Nom du joueur' }
+  },
+  de: {
+    tabs:    { number:'Zahl', roulette:'Roulette', lottery:'Lotterie', order:'Reihenfolge', role:'Rolle', team:'Team' },
+    labels:  { min:'Min', max:'Max', count:'Anzahl', unique:'Keine Duplikate', winners:'Gewinner', roles:'Rollen', players:'Spieler', teamSize:'Teamgröße' },
+    buttons: { draw:'Ziehen', spin:'Drehen', shuffle:'Mischen', assign:'Zuweisen' },
+    errors:  { rangeSmall:'Bereich zu klein', tooMany:'Zu wenig Teilnehmer', noItems:'Keine Einträge', minTwo:'Mindestens 2' },
+    misc:    { leftover:'Rest', rank: n => `#${n}`, team: n => `Team ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n-1]}` },
+    ph:      { item:'Name eingeben', role:'Rollenname', player:'Spielername', teamPlayer:'Spielername' }
+  },
+  es: {
+    tabs:    { number:'Número', roulette:'Ruleta', lottery:'Sorteo', order:'Orden', role:'Rol', team:'Equipo' },
+    labels:  { min:'Mín', max:'Máx', count:'Cantidad', unique:'Sin repetición', winners:'Ganadores', roles:'Roles', players:'Jugadores', teamSize:'Tamaño equipo' },
+    buttons: { draw:'Sortear', spin:'Girar', shuffle:'Mezclar', assign:'Asignar' },
+    errors:  { rangeSmall:'Rango muy pequeño', tooMany:'Pocos participantes', noItems:'Sin elementos', minTwo:'Mínimo 2' },
+    misc:    { leftover:'Resto', rank: n => `#${n}`, team: n => `Equipo ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n-1]}` },
+    ph:      { item:'Ingresar nombre', role:'Nombre rol', player:'Nombre jugador', teamPlayer:'Nombre jugador' }
+  },
+  ko: {
+    tabs:    { number:'번호뽑기', roulette:'룰렛', lottery:'추첨', order:'순서', role:'역할', team:'팀' },
+    labels:  { min:'최솟값', max:'최댓값', count:'개수', unique:'중복없음', winners:'당첨인원', roles:'역할', players:'플레이어', teamSize:'팀 인원' },
+    buttons: { draw:'추첨하기', spin:'돌리기', shuffle:'셔플', assign:'배정' },
+    errors:  { rangeSmall:'범위가 너무 작습니다', tooMany:'참여자가 부족합니다', noItems:'항목이 없습니다', minTwo:'2 이상 지정해주세요' },
+    misc:    { leftover:'나머지', rank: n => `${n}위`, team: n => `팀${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[n-1]}` },
+    ph:      { item:'이름 입력', role:'역할 이름', player:'플레이어 이름', teamPlayer:'플레이어 이름' }
+  }
+};
+
+let lang = 'ja';
+
+function t(path, ...args) {
+  const keys = path.split('.');
+  let val = I18N[lang];
+  for (const k of keys) val = val?.[k];
+  if (val === undefined) { val = I18N.ja; for (const k of keys) val = val?.[k]; }
+  return typeof val === 'function' ? val(...args) : (val ?? path);
+}
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('lottery-studio-lang', l);
+  applyLanguage();
+}
+
+function applyLanguage() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  renderRouletteList();
+  renderLotteryList();
+  renderOrderList();
+  renderRoleLists();
+  renderTeamGrid();
+}
+
+// =============================================
+// TAB SWITCHING
+// =============================================
+function switchTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelector(`[data-tab="${name}"]`).classList.add('active');
+  document.body.setAttribute('data-theme', name);
+  if (name === 'roulette') drawRoulettePie();
+}
+
+// =============================================
+// UTILITIES
+// =============================================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showShimmer(el) {
+  el.innerHTML = '';
+  const s = document.createElement('div');
+  s.className = 'shimmer';
+  el.appendChild(s);
+}
+
+// =============================================
+// TAB 1 — NUMBER
+// =============================================
+function drawNumber() {
+  const min    = parseInt(document.getElementById('num-min').value);
+  const max    = parseInt(document.getElementById('num-max').value);
+  const count  = parseInt(document.getElementById('num-count').value);
+  const unique = document.getElementById('num-unique').checked;
+  const resEl  = document.getElementById('num-result');
+  const errEl  = document.getElementById('num-error');
+
+  errEl.textContent = '';
+  resEl.innerHTML = '';
+
+  if (isNaN(min) || isNaN(max) || isNaN(count)) return;
+  if (min > max) { errEl.textContent = t('errors.rangeSmall'); return; }
+  const range = max - min + 1;
+  if (unique && count > range) { errEl.textContent = t('errors.rangeSmall'); return; }
+
+  showShimmer(resEl);
+
+  setTimeout(() => {
+    resEl.innerHTML = '';
+    const results = [];
+    if (unique) {
+      const pool = Array.from({length: range}, (_, i) => i + min);
+      shuffle(pool).slice(0, count).forEach(n => results.push(n));
+    } else {
+      for (let i = 0; i < count; i++) results.push(Math.floor(Math.random() * range) + min);
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'chips-container';
+    results.forEach((n, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.textContent = n;
+      chip.style.animationDelay = `${i * 0.12}s`;
+      wrap.appendChild(chip);
+    });
+    resEl.appendChild(wrap);
+    launchConfetti();
+  }, 2000);
+}
+
+// =============================================
+// TAB 2 — ROULETTE
+// =============================================
+const ROULETTE_COLORS = ['#67ABB1','#C478A0','#D59D47','#7CAB63','#957DB2','#D9826A'];
+let rouletteItems = ['Aさん','Bさん','Cさん','Dさん'];
+let isSpinning = false;
+
+function renderRouletteList() {
+  const el = document.getElementById('roulette-list');
+  el.innerHTML = '';
+  rouletteItems.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'list-item';
+    row.innerHTML = `
+      <span class="list-num">${idx+1}</span>
+      <input type="text" value="${escHtml(item)}" placeholder="${t('ph.item')}"
+             oninput="rouletteItems[${idx}]=this.value; drawRoulettePie()">
+      <button class="btn-icon" onclick="removeRouletteItem(${idx})">×</button>`;
+    el.appendChild(row);
+  });
+  drawRoulettePie();
+}
+
+function addRouletteItem() { rouletteItems.push(''); renderRouletteList(); }
+function removeRouletteItem(i) { rouletteItems.splice(i,1); renderRouletteList(); }
+
+function drawRoulettePie() {
+  const svg   = document.getElementById('roulette-svg');
+  svg.innerHTML = '';
+  const items = rouletteItems.filter(s => s.trim() !== '');
+  if (!items.length) return;
+
+  const cx=100, cy=100, r=95;
+  const step = (2*Math.PI) / items.length;
+
+  items.forEach((item, i) => {
+    const a0 = i*step - Math.PI/2;
+    const a1 = a0 + step;
+    const x1=cx+r*Math.cos(a0), y1=cy+r*Math.sin(a0);
+    const x2=cx+r*Math.cos(a1), y2=cy+r*Math.sin(a1);
+    const large = step > Math.PI ? 1 : 0;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', `M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z`);
+    path.setAttribute('fill', ROULETTE_COLORS[i % ROULETTE_COLORS.length]);
+    svg.appendChild(path);
+
+    const mid = a0 + step/2;
+    const lx  = cx + r*0.64*Math.cos(mid);
+    const ly  = cy + r*0.64*Math.sin(mid);
+    const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x', lx); txt.setAttribute('y', ly);
+    txt.setAttribute('text-anchor','middle'); txt.setAttribute('dominant-baseline','middle');
+    txt.setAttribute('fill','#fff');
+    txt.setAttribute('font-size', items.length > 8 ? '7' : '10');
+    txt.setAttribute('font-weight','500');
+    txt.setAttribute('font-family','-apple-system,sans-serif');
+    txt.textContent = item.length > 6 ? item.slice(0,5)+'…' : item;
+    svg.appendChild(txt);
+  });
+}
+
+function spinRoulette() {
+  if (isSpinning) return;
+  const items = rouletteItems.filter(s => s.trim() !== '');
+  if (!items.length) return;
+
+  isSpinning = true;
+  const btn = document.getElementById('roulette-btn');
+  btn.disabled = true;
+  document.getElementById('roulette-result').textContent = '';
+
+  const svg       = document.getElementById('roulette-svg');
+  const winnerIdx = Math.floor(Math.random() * items.length);
+  const sliceDeg  = 360 / items.length;
+  const extraSpin = 5 + Math.random() * 3;
+  const finalAngle = extraSpin * 360 + winnerIdx * sliceDeg;
+
+  let start = null;
+  const dur = 5000;
+  function ease(t) { return 1 - Math.pow(1-t, 4); }
+
+  (function frame(ts) {
+    if (!start) start = ts;
+    const p = Math.min((ts - start) / dur, 1);
+    svg.style.transform = `rotate(${finalAngle * ease(p)}deg)`;
+    if (p < 1) { requestAnimationFrame(frame); }
+    else {
+      isSpinning = false;
+      btn.disabled = false;
+      const res = document.getElementById('roulette-result');
+      res.textContent = items[winnerIdx];
+      launchConfetti();
+    }
+  })(performance.now());
+}
+
+// =============================================
+// TAB 3 — LOTTERY
+// =============================================
+let lotteryItems = ['Aさん','Bさん','Cさん','Dさん','Eさん'];
+
+function renderLotteryList() {
+  const el = document.getElementById('lottery-list');
+  el.innerHTML = '';
+  lotteryItems.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'list-item';
+    row.innerHTML = `
+      <span class="list-num">${idx+1}</span>
+      <input type="text" value="${escHtml(item)}" placeholder="${t('ph.item')}"
+             oninput="lotteryItems[${idx}]=this.value">
+      <button class="btn-icon" onclick="removeLotteryItem(${idx})">×</button>`;
+    el.appendChild(row);
+  });
+}
+
+function addLotteryItem() { lotteryItems.push(''); renderLotteryList(); }
+function removeLotteryItem(i) { lotteryItems.splice(i,1); renderLotteryList(); }
+
+function drawLottery() {
+  const count  = parseInt(document.getElementById('lottery-count').value);
+  const items  = lotteryItems.filter(s => s.trim() !== '');
+  const resEl  = document.getElementById('lottery-result');
+  const errEl  = document.getElementById('lottery-error');
+
+  errEl.textContent = '';
+  resEl.innerHTML = '';
+
+  if (!items.length)    { errEl.textContent = t('errors.noItems'); return; }
+  if (count > items.length) { errEl.textContent = t('errors.tooMany'); return; }
+
+  showShimmer(resEl);
+
+  setTimeout(() => {
+    resEl.innerHTML = '';
+    const winners = shuffle(items).slice(0, count);
+    const wrap = document.createElement('div');
+    wrap.className = 'result-cards';
+    winners.forEach((name, i) => {
+      const card = document.createElement('div');
+      card.className = 'result-card winner';
+      card.textContent = name;
+      card.style.animationDelay = `${i * 0.1}s`;
+      wrap.appendChild(card);
+    });
+    resEl.appendChild(wrap);
+    launchConfetti();
+  }, 2000);
+}
+
+// =============================================
+// TAB 4 — ORDER
+// =============================================
+let orderItems = ['Aさん','Bさん','Cさん','Dさん','Eさん'];
+
+function renderOrderList() {
+  const el = document.getElementById('order-list');
+  el.innerHTML = '';
+  orderItems.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'list-item';
+    row.innerHTML = `
+      <span class="list-num">${idx+1}</span>
+      <input type="text" value="${escHtml(item)}" placeholder="${t('ph.item')}"
+             oninput="orderItems[${idx}]=this.value">
+      <button class="btn-icon" onclick="removeOrderItem(${idx})">×</button>`;
+    el.appendChild(row);
+  });
+}
+
+function addOrderItem() { orderItems.push(''); renderOrderList(); }
+function removeOrderItem(i) { orderItems.splice(i,1); renderOrderList(); }
+
+function drawOrder() {
+  const items = orderItems.filter(s => s.trim() !== '');
+  const resEl = document.getElementById('order-result');
+  resEl.innerHTML = '';
+  if (!items.length) return;
+
+  // Flicker effect
+  let tick = 0;
+  const totalTicks = 14;
+  const id = setInterval(() => {
+    const tmp = shuffle(items);
+    resEl.innerHTML = '';
+    tmp.forEach((name, i) => {
+      const row = document.createElement('div');
+      row.className = 'order-result-item';
+      row.style.opacity = '0.6';
+      row.innerHTML = `<span class="order-rank">${t('misc.rank', i+1)}</span><span class="order-name">${escHtml(name)}</span>`;
+      resEl.appendChild(row);
+    });
+    tick++;
+    if (tick >= totalTicks) { clearInterval(id); showFinalOrder(items); }
+  }, 130);
+}
+
+function showFinalOrder(items) {
+  const resEl  = document.getElementById('order-result');
+  resEl.innerHTML = '';
+  const final  = shuffle(items);
+  const medals = ['🥇','🥈','🥉'];
+  final.forEach((name, i) => {
+    const row = document.createElement('div');
+    row.className = 'order-result-item';
+    row.style.animationDelay = `${i * 0.09}s`;
+    row.innerHTML = `
+      <span class="order-rank">${t('misc.rank', i+1)}</span>
+      ${i < 3 ? `<span class="order-medal">${medals[i]}</span>` : ''}
+      <span class="order-name">${escHtml(name)}</span>`;
+    resEl.appendChild(row);
+  });
+  launchConfetti();
+}
+
+// =============================================
+// TAB 5 — ROLE
+// =============================================
+let roleRoles   = ['タンク 1','タンク 2','ヒーラー 1','ヒーラー 2','DPS 1','DPS 2','DPS 3','DPS 4'];
+let rolePlayers = ['プレイヤーA','プレイヤーB','プレイヤーC','プレイヤーD','プレイヤーE','プレイヤーF','プレイヤーG','プレイヤーH'];
+
+function renderRoleLists() {
+  const rolesEl   = document.getElementById('role-roles-list');
+  const playersEl = document.getElementById('role-players-list');
+  rolesEl.innerHTML = ''; playersEl.innerHTML = '';
+
+  const len = Math.max(roleRoles.length, rolePlayers.length);
+  for (let i = 0; i < len; i++) {
+    const rRow = document.createElement('div');
+    rRow.className = 'list-item';
+    rRow.innerHTML = `
+      <input type="text" value="${escHtml(roleRoles[i]||'')}" placeholder="${t('ph.role')}"
+             oninput="roleRoles[${i}]=this.value" style="flex:1">
+      <button class="btn-icon" onclick="removeRoleItem(${i})">×</button>`;
+    rolesEl.appendChild(rRow);
+
+    const pRow = document.createElement('div');
+    pRow.className = 'list-item';
+    pRow.innerHTML = `
+      <input type="text" value="${escHtml(rolePlayers[i]||'')}" placeholder="${t('ph.player')}"
+             oninput="rolePlayers[${i}]=this.value" style="flex:1">`;
+    playersEl.appendChild(pRow);
+  }
+}
+
+function addRoleItem() { roleRoles.push(''); rolePlayers.push(''); renderRoleLists(); }
+function removeRoleItem(i) { roleRoles.splice(i,1); rolePlayers.splice(i,1); renderRoleLists(); }
+
+function drawRole() {
+  const roles   = roleRoles.filter(r => r.trim() !== '');
+  const resEl   = document.getElementById('role-result');
+  resEl.innerHTML = '';
+  if (!roles.length) return;
+
+  showShimmer(resEl);
+
+  setTimeout(() => {
+    resEl.innerHTML = '';
+    const activePlayers = rolePlayers.filter(p => p.trim() !== '');
+    const shuffled = shuffle(activePlayers);
+    const grid = document.createElement('div');
+    grid.className = 'role-result-grid';
+
+    roleRoles.forEach((role, i) => {
+      if (!role.trim()) return;
+      const card = document.createElement('div');
+      card.className = 'role-result-card';
+      card.style.animationDelay = `${i * 0.07}s`;
+      card.innerHTML = `
+        <div class="rrc-role">${escHtml(role)}</div>
+        <div class="rrc-player">${escHtml(shuffled[i] || '—')}</div>`;
+      grid.appendChild(card);
+    });
+    resEl.appendChild(grid);
+    launchConfetti();
+  }, 2000);
+}
+
+// =============================================
+// TAB 6 — TEAM
+// =============================================
+let teamPlayers = ['A','B','C','D','E','F','G','H','I'];
+
+function renderTeamGrid() {
+  const grid = document.getElementById('team-grid');
+  grid.innerHTML = '';
+  teamPlayers.forEach((p, i) => {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.value = p;
+    inp.placeholder = t('ph.teamPlayer');
+    inp.oninput = () => { teamPlayers[i] = inp.value; };
+    grid.appendChild(inp);
+  });
+}
+
+function drawTeam() {
+  const size   = parseInt(document.getElementById('team-size').value);
+  const players = teamPlayers.filter(p => p.trim() !== '');
+  const resEl  = document.getElementById('team-result');
+  const errEl  = document.getElementById('team-error');
+
+  errEl.textContent = ''; resEl.innerHTML = '';
+
+  if (isNaN(size) || size < 2) { errEl.textContent = t('errors.minTwo'); return; }
+  if (!players.length) { errEl.textContent = t('errors.noItems'); return; }
+
+  showShimmer(resEl);
+
+  setTimeout(() => {
+    resEl.innerHTML = '';
+    const shuf = shuffle(players);
+    const teams = [];
+    for (let i = 0; i < shuf.length; i += size) teams.push(shuf.slice(i, i+size));
+
+    const fullTeams = teams.filter(t => t.length === size);
+    const leftover  = teams.find(t => t.length < size);
+
+    const wrap = document.createElement('div');
+    let delay = 0;
+
+    fullTeams.forEach((team, ti) => {
+      const title = document.createElement('div');
+      title.className = 'team-section-title';
+      title.textContent = t('misc.team', ti+1);
+      wrap.appendChild(title);
+
+      const row = document.createElement('div');
+      row.className = 'team-cards-row';
+      team.forEach(player => {
+        const card = document.createElement('div');
+        card.className = 'team-card';
+        card.textContent = player;
+        card.style.animationDelay = `${delay++ * 0.07}s`;
+        row.appendChild(card);
+      });
+      wrap.appendChild(row);
+    });
+
+    if (leftover && leftover.length) {
+      const title = document.createElement('div');
+      title.className = 'team-section-title';
+      title.textContent = t('misc.leftover');
+      wrap.appendChild(title);
+
+      const row = document.createElement('div');
+      row.className = 'team-cards-row';
+      leftover.forEach(player => {
+        const card = document.createElement('div');
+        card.className = 'team-card leftover';
+        card.textContent = player;
+        card.style.animationDelay = `${delay++ * 0.07}s`;
+        row.appendChild(card);
+      });
+      wrap.appendChild(row);
+    }
+
+    resEl.appendChild(wrap);
+    launchConfetti();
+  }, 2000);
+}
+
+// =============================================
+// CONFETTI
+// =============================================
+const cCanvas = document.getElementById('confetti-canvas');
+const cCtx    = cCanvas.getContext('2d');
+let cParts    = [];
+let cRunning  = false;
+
+function resizeCanvas() { cCanvas.width = window.innerWidth; cCanvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function launchConfetti() {
+  const deep = getComputedStyle(document.body).getPropertyValue('--t-deep').trim();
+  const mid  = getComputedStyle(document.body).getPropertyValue('--t-mid').trim();
+  for (let i = 0; i < 90; i++) {
+    cParts.push({
+      x: Math.random() * cCanvas.width,
+      y: -12,
+      vx: (Math.random()-0.5)*4,
+      vy: 3 + Math.random()*4,
+      size: 6 + Math.random()*8,
+      color: [deep, mid, '#ffffff', deep+'bb'][Math.floor(Math.random()*4)],
+      rot: Math.random()*360,
+      rotV: (Math.random()-0.5)*9,
+      alpha: 1,
+      round: Math.random() > 0.5
+    });
+  }
+  if (!cRunning) { cRunning = true; cLoop(); }
+}
+
+function cLoop() {
+  cCtx.clearRect(0,0,cCanvas.width,cCanvas.height);
+  cParts = cParts.filter(p => p.alpha > 0.02 && p.y < cCanvas.height + 20);
+  cParts.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.08;
+    p.rot += p.rotV;
+    if (p.y > cCanvas.height * 0.65) p.alpha -= 0.018;
+    cCtx.save();
+    cCtx.translate(p.x, p.y);
+    cCtx.rotate(p.rot * Math.PI/180);
+    cCtx.globalAlpha = p.alpha;
+    cCtx.fillStyle = p.color;
+    if (p.round) {
+      cCtx.beginPath(); cCtx.arc(0,0,p.size/2,0,Math.PI*2); cCtx.fill();
+    } else {
+      cCtx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+    }
+    cCtx.restore();
+  });
+  if (cParts.length) requestAnimationFrame(cLoop);
+  else cRunning = false;
+}
+
+// =============================================
+// HTML ESCAPE
+// =============================================
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// =============================================
+// INIT
+// =============================================
+(function init() {
+  const saved = localStorage.getItem('lottery-studio-lang');
+  if (saved && I18N[saved]) {
+    lang = saved;
+    document.getElementById('lang-select').value = saved;
+  } else {
+    const bl = navigator.language.slice(0,2);
+    if (I18N[bl]) { lang = bl; document.getElementById('lang-select').value = bl; }
+  }
+  renderRouletteList();
+  renderLotteryList();
+  renderOrderList();
+  renderRoleLists();
+  renderTeamGrid();
+  applyLanguage();
+})();
+</script>
+</body>
+</html>
